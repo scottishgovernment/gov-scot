@@ -5,7 +5,7 @@
   <parent>
     <groupId>com.onehippo.cms7</groupId>
     <artifactId>hippo-cms7-enterprise-release</artifactId>
-    <version>17.0.1</version>
+    <version>17.4.2</version>
   </parent>
 
   <groupId>scot.gov.www</groupId>
@@ -43,7 +43,7 @@
     <install.node.dir>${settings.localRepository}/.node/${version.node}</install.node.dir>
 
     <!-- Hippo versions -->
-    <essentials.version>17.0.1</essentials.version>
+    <essentials.version>17.4.2</essentials.version>
     <forge.feed.version>8.0.0</forge.feed.version>
     <forge.embargo.version>9.0.0</forge.embargo.version>
     <forge.breadcrumb.version>7.0.0</forge.breadcrumb.version>
@@ -51,15 +51,16 @@
     <forge.content-exim.version>8.0.0</forge.content-exim.version>
     <forge.folderctxmenus.version>8.1.0</forge.folderctxmenus.version>
 
+    <httpclient.version>4.5.14</httpclient.version>
     <retrofit.version>2.4.0</retrofit.version>
 
     <junit.version>4.13.1</junit.version>
     <easymock.version>3.4</easymock.version>
     <mockito.version>2.22.0</mockito.version>
-    <jsoup.version>1.23.2</jsoup.version>
+    <jsoup.version>1.24.1</jsoup.version>
     <commons-io.version>2.22.0</commons-io.version>
     <commons-validator.version>1.11.0</commons-validator.version>
-    <aws.version>2.28.11</aws.version>
+    <aws.version>2.55.14</aws.version>
 
     <development-module-deploy-dir>shared/lib</development-module-deploy-dir>
     <hippo.cms.locales/>
@@ -492,10 +493,12 @@
                   <project.basedir>${project.basedir}</project.basedir>
                   <send.usage.statistics.to.hippo>true</send.usage.statistics.to.hippo>
                 </systemProperties>
-                <zipUrlInstaller>
-                  <downloadDir>${settings.localRepository}/org/codehaus/cargo/cargo-container-archives</downloadDir>
-                  <url>${cargo.tomcat.distribution.url}</url>
-                </zipUrlInstaller>
+                <artifactInstaller>
+                  <groupId>org.apache.tomcat</groupId>
+                  <artifactId>tomcat</artifactId>
+                  <version>${cargo.tomcat.full.version}</version>
+                  <type>tar.gz</type>
+                </artifactInstaller>
                 <timeout>600000</timeout>
                 <dependencies combine.children="append">
                   <dependency>
