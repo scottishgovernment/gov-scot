@@ -17,7 +17,17 @@ definitions:
           .meta:add-new-system-values: true
           operation: override
           type: string
-          value: [publication-editors, bulk-schedule-publishing, publication-importer, digital-comms]
+          value: [publication-editors, bulk-schedule-publishing, publication-importer, digital-comms,
+              foi-editors, advice-and-guidance-publication-type-editors, agreement-publication-type-editors,
+              consultation-analysis-publication-type-editors, consultation-paper-publication-type-editors,
+              corporate-report-publication-type-editors, correspondence-publication-type-editors,
+              factsheet-publication-type-editors, form-publication-type-editors,
+              impact-assessment-publication-type-editors, independent-report-publication-type-editors,
+              map-publication-type-editors, minutes-publication-type-editors, progress-report-publication-type-editors,
+              regulation-directive-order-publication-type-editors, research-and-analysis-publication-type-editors,
+              speech-statement-publication-type-editors, strategy-plan-publication-type-editors,
+              transparency-data-publication-type-editors, statistics-editors
+          ]
         hipposys:role: bulkschedule-user
         hipposys:users:
           .meta:category: system
