@@ -1,7 +1,8 @@
 definitions:
   config:
     /hippo:configuration/hippo:frontend/cms/app-transition-config/apptransitionconfigurations/homepage:
-      frontend:enableapp: false
+      frontend:enableapp: true
+      frontend:enableoldapp: false
     /hippo:configuration/hippo:frontend/cms/cms-editor/editorPlugin:
       plugin.class: scot.gov.publishing.plugins.ExtendedEditorPlugin
     /hippo:configuration/hippo:frontend/cms/cms-services/imageValidationService:
