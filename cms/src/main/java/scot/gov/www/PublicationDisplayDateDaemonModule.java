@@ -17,6 +17,10 @@ import java.util.Calendar;
  * acceptRequest call, before the published variant has been saved.  Since this listener runs asynchronously it would
  * race with that save, so instead we set the date when the request is made and ignore the publish event logged
  * during the accept.  The accept then copies the date from the unpublished variant into the published one.
+ *
+ * Publication requests and scheduled publishes do not change the live content until the publish actually happens, so
+ * for these we only set the date on the draft and unpublished variants.  The publish copies the unpublished variant
+ * into the published one, so the live date only changes when the content goes live.
  */
 public class PublicationDisplayDateDaemonModule extends DaemonModuleBase {
 
@@ -31,6 +35,10 @@ public class PublicationDisplayDateDaemonModule extends DaemonModuleBase {
     private static final String REQUEST_PUBLICATION = "requestPublication";
 
     private static final String ACCEPT_REQUEST_INTERACTION_SUFFIX = ":acceptRequest";
+
+    private static final String HIPPOSTD_STATE = "hippostd:state";
+
+    private static final String PUBLISHED = "published";
 
     public boolean canHandleEvent(HippoWorkflowEvent event) {
         return event.success()
@@ -48,6 +56,12 @@ public class PublicationDisplayDateDaemonModule extends DaemonModuleBase {
 
     boolean isRequestPublication(HippoWorkflowEvent event) {
         return StringUtils.equals(event.action(), REQUEST_PUBLICATION);
+    }
+
+    boolean isImmediatePublish(HippoWorkflowEvent event) {
+        // a scheduled publish passes the publication date as an argument
+        return StringUtils.equals(event.action(), PUBLISH)
+                && (event.arguments() == null || event.arguments().isEmpty());
     }
 
     public void doHandleEvent(HippoWorkflowEvent event) throws RepositoryException {
@@ -72,20 +86,19 @@ public class PublicationDisplayDateDaemonModule extends DaemonModuleBase {
             return;
         }
 
-        maintainDisplayDate(publication);
+        maintainDisplayDate(publication, isImmediatePublish(event));
     }
 
     boolean isPublication(Node node) throws RepositoryException {
         return node.isNodeType("govscot:Publication");
     }
 
-    void maintainDisplayDate(Node publication) throws RepositoryException {
+    void maintainDisplayDate(Node publication, boolean includeLiveVariant) throws RepositoryException {
         Calendar newDisplayDate = getDisplayDate(publication);
 
         // only do a save if the latest date has actually changed
         if (shouldUpdate(publication, newDisplayDate)) {
-            setDisplayDate(publication, newDisplayDate);
-            return;
+            setDisplayDate(publication, newDisplayDate, includeLiveVariant);
         }
     }
 
@@ -97,13 +110,19 @@ public class PublicationDisplayDateDaemonModule extends DaemonModuleBase {
         return !newDisplayDate.equals(currentDisplayDate);
     }
 
-    void setDisplayDate(Node publication, Calendar date) throws RepositoryException {
+    void setDisplayDate(Node publication, Calendar date, boolean includeLiveVariant) throws RepositoryException {
         new HippoUtils().apply(
                 publication.getParent().getNodes(publication.getName()),
+                pub -> includeLiveVariant || !isPublishedVariant(pub),
                 pub -> pub.setProperty(DISPLAY_DATE, date)
         );
 
         session.save();
+    }
+
+    boolean isPublishedVariant(Node variant) throws RepositoryException {
+        return variant.hasProperty(HIPPOSTD_STATE)
+                && PUBLISHED.equals(variant.getProperty(HIPPOSTD_STATE).getString());
     }
 
     Calendar getDisplayDate( Node publication) throws RepositoryException {
